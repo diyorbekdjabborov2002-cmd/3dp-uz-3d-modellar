@@ -5,6 +5,7 @@ postamentining old tomonidagi harfli yozuv bo'rtma Brayl yozuvli lavha bilan alm
 
 | Model | 1-qator | 2-qator |
 |---|---|---|
+| temur | ⠁⠍⠊⠗⠀⠞⠑⠍⠥⠗ (АМИР ТЕМУР) | ⠼⠁⠉⠉⠋⠤⠼⠁⠙⠚⠑ (1336-1405) |
 | bobur | ⠃⠕⠃⠥⠗ (БОБУР) | ⠼⠁⠙⠓⠉⠤⠼⠁⠑⠉⠚ (1483-1530) |
 | ulugbek | ⠥⠇⠥⠻⠃⠑⠅ (УЛУҒБЕК) | ⠼⠁⠉⠊⠙⠤⠼⠁⠙⠙⠊ (1394-1449) |
 | shayboniyxon | ⠱⠁⠯⠃⠕⠝⠊⠯⠓⠕⠝ (ШАЙБОНИЙХОН) | ⠼⠁⠙⠑⠁⠤⠼⠁⠑⠁⠚ (1451-1510) |
