@@ -1,5 +1,5 @@
-"""Allomalar byustlari postamentining orqasiga bo'rtma Brayl yozuvli lavha qo'shadi.
-Original mesh o'zgarmaydi: lavha va nuqtalar alohida yopiq qobiqlar sifatida qo'shiladi
+"""Allomalar byustlari postamentining old tomoniga bo'rtma Brayl yozuvli lavha qo'shadi.
+Old lavhadagi harfli yozuv yangi lavha ichida qoladi; original mesh o'zgarmaydi: lavha va nuqtalar alohida yopiq qobiqlar sifatida qo'shiladi
 (slicer ularni birlashtiradi)."""
 import numpy as np, sys, os
 
@@ -37,7 +37,7 @@ def box(x0,x1,y0,y1,z0,z1):
 
 def slab_chamfered(x0,x1,y0,y1,z0,z1,c):
     # prism: profile in x-y (chamfer at back corners y1), extruded in z
-    P=[(x0,y0),(x1,y0),(x1,y1-c),(x1-c,y1),(x0+c,y1),(x0,y1-c)]
+    cx=abs(c); P=[(x0,y0),(x1,y0),(x1,y1-c),(x1-cx,y1),(x0+cx,y1),(x0,y1-c)]
     n=len(P); tris=[]
     bot=[(x,y,z0) for x,y in P]; top=[(x,y,z1) for x,y in P]
     for i in range(1,n-1):
@@ -47,7 +47,7 @@ def slab_chamfered(x0,x1,y0,y1,z0,z1,c):
         tris.append([bot[i],bot[j],top[j]]); tris.append([bot[i],top[j],top[i]])
     return np.array(tris,float)
 
-def dome(cx,y0,cz,seg=20,rings=6):
+def dome(cx,y0,cz,sgn=1,seg=20,rings=6):
     """Spherical cap on plane y=y0, bulging to +y, with 0.4 mm embed below."""
     a=DOT_D/2; h=DOT_H; R=(a*a+h*h)/(2*h); emb=0.4
     # profile: radius r(t), height y(t) from base ring (embedded) up to tip
@@ -57,7 +57,7 @@ def dome(cx,y0,cz,seg=20,rings=6):
         th=th_max*(1-k/rings)
         prof.append((R*np.sin(th), R*np.cos(th)-(R-h)))
     ang=np.linspace(0,2*np.pi,seg,endpoint=False)
-    def pt(r,yy,t): return (cx+r*np.cos(t), y0+yy, cz+r*np.sin(t))
+    def pt(r,yy,t): return (cx+r*np.cos(t), y0+sgn*yy, cz+r*np.sin(t))
     tris=[]
     for (r0,h0),(r1,h1) in zip(prof[:-1],prof[1:]):
         for i in range(seg):
@@ -110,15 +110,21 @@ def find_back(V):
         mm=np.where(m)[0][y==yy]; P=V[mm].reshape(-1,3)
         if P[:,2].min()<0.01 and P[:,2].max()<12:
             if pl is None or yy>pl[0]: pl=(yy,P[:,0].min(),P[:,0].max())
-    return best,pl
+    m2=n[:,1]<-0.99; y2=np.round(V[m2][:,:,1].mean(1),2); plf=None
+    for yy in np.unique(y2):
+        mm=np.where(m2)[0][y2==yy]; P=V[mm].reshape(-1,3)
+        if P[:,2].min()<0.01 and P[:,2].max()<12:
+            if plf is None or yy<plf: plf=yy
+    return best,pl,plf
 
 def build(name, lines):
     d=load(f'/mnt/project-files/{name}.stl'); V=d['v']
-    (A,yb,xb0,xb1,zb0,zb1),(yp,xp0,xp1)=find_back(V)
-    print(name,'back panel y',yb,'x',xb0,xb1,'z',zb0,zb1,'| plinth back y',yp,'x',xp0,xp1)
-    # Lavha: plinth bilan bir xil kenglik, orqa yuzi plintus orqasi bilan tekis, balandligi panel tepasigacha
-    sx0,sx1=xp0,xp1; sy0=yb-6.0; sy1=yp; sz0=0.0; sz1=zb1
-    slab=orient_check(slab_chamfered(sx0,sx1,sy0,sy1,sz0,sz1,0.8))
+    (A,yb,xb0,xb1,zb0,zb1),(yp,xp0,xp1),ypf=find_back(V)
+    print(name,'plinth front y',ypf,'x',xp0,xp1,'panel top z',zb1)
+    # Old lavha: plintus enida, old yuzi plintus oldi bilan tekis, balandligi postament tepasigacha.
+    # U old tomondagi harfli yozuvni to'liq yopadi (slicer qobiqlarni birlashtiradi).
+    sx0,sx1=xp0,xp1; sy0=ypf; sy1=ypf+11.0; sz0=0.0; sz1=zb1
+    slab=orient_check(slab_chamfered(sx0,sx1,sy1,sy0,sz0,sz1,-0.8))
     parts=[slab]; xc=(sx0+sx1)/2
     allc=[cells(t) for t in lines]
     nlines=len(allc); zc_mid=11.0+(sz1-11.0)/2
@@ -129,13 +135,13 @@ def build(name, lines):
         x_start=xc-width/2
         ztop=zc_mid+(nlines-1)*LINE_P/2-li*LINE_P+DOT_P   # dot 1 row
         for ci,c in enumerate(cs):
-            # mirror for back side: reader faces -y direction looking at +y face, so reader's left is +x
+            # old tomon: o'quvchi +y yo'nalishiga qaraydi, uning chap tomoni -x
             for dch in c:
                 dn=int(dch); col=0 if dn in (1,2,3,7) else 1; row=(dn-1)%3
                 xr=ci*CELL_P+col*DOT_P            # reader's coordinate left->right
-                x=xc+width/2-xr                    # reader's left = +x
+                x=xc-width/2+xr
                 z=ztop-row*DOT_P
-                parts.append(orient_check(dome(x,sy1,z)))
+                parts.append(orient_check(dome(x,sy0,z,-1)))
         info.append((lines[li],unicode_braille(cs),len(cs),round(width,1)))
     extra=np.concatenate(parts)
     os.makedirs('/mnt/project-files/allomalar-brayl',exist_ok=True)

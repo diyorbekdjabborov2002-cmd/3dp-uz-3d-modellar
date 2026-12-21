@@ -1,7 +1,7 @@
 # Allomalar byustlari — bo'rtma Brayl yozuvi
 
 Bobur, Mirzo Ulug'bek, Muhammad Shayboniyxon va Jaloliddin Manguberdi byustlari
-postamentining orqa tomoniga bo'rtma Brayl yozuvli lavha qo'shiladi. Asl model o'zgarmaydi.
+postamentining old tomonidagi harfli yozuv bo'rtma Brayl yozuvli lavha bilan almashtiriladi (lavha eski yozuvni to'liq yopadi).
 
 | Model | 1-qator | 2-qator |
 |---|---|---|
